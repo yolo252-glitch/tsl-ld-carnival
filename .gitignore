@@ -6,3 +6,7 @@ coverage/
 
 # Local preview config
 .claude/launch.json
+
+# Local settings, such as VITE_LD_CLIENT_SIDE_ID
+.env
+.env.*

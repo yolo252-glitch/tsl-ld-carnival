@@ -1,11 +1,14 @@
 import './style.css';
-import { applyTheme, bestScore, type CarnivalGame } from './carnival';
+import { applyTheme, bestScore, isOpen, openGames, type CarnivalGame } from './carnival';
 import { registry } from './games';
+import { connectFlags } from './launchdarkly';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
 import { carnivalLink, REPO_URL, shareLinks } from './share';
 
 applyTheme();
+
+const flags = connectFlags(import.meta.env.VITE_LD_CLIENT_SIDE_ID);
 
 const app = document.querySelector<HTMLElement>('#app')!;
 let stop: (() => void) | undefined;
@@ -58,7 +61,7 @@ function renderMidway() {
   }
 
   const guide = app.querySelector('.midway-guide ul')!;
-  for (const game of registry.all()) {
+  for (const game of openGames(registry.all(), flags)) {
     const item = document.createElement('li');
     item.innerHTML = `<a href="#/play/${game.id}"><span class="name"></span> <span class="best"></span></a>`;
     item.querySelector('.name')!.textContent = game.name;
@@ -81,7 +84,7 @@ function renderMidway() {
   };
 
   const midway = startMidway(app.querySelector('canvas')!, {
-    games: registry.all(),
+    games: openGames(registry.all(), flags),
     onPlay: (gameId) => (location.hash = `#/play/${gameId}`),
     onReach: showBooth,
   });
@@ -108,9 +111,24 @@ function route() {
 
   const match = location.hash.match(/^#\/play\/([\w-]+)$/);
   const game = match ? registry.get(match[1]) : undefined;
-  if (game) renderGame(game);
+  if (game && isOpen(game, flags)) renderGame(game);
   else renderMidway();
 }
+
+const openIds = () =>
+  openGames(registry.all(), flags)
+    .map((game) => game.id)
+    .join();
+let lastOpen = openIds();
+
+// Redraw only when a booth opened or closed, so an unrelated flag change
+// doesn't walk the visitor back to the gate or restart a round.
+flags.onChange(() => {
+  const open = openIds();
+  if (open === lastOpen) return;
+  lastOpen = open;
+  route();
+});
 
 window.addEventListener('hashchange', route);
 route();

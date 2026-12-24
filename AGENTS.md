@@ -58,6 +58,7 @@ docs/jit-board-queue.md   the design for the workshop's advanced stretch
 tessl-factory/skills/     sample skills for maintenance loops
 src/
   main.ts                 the router (#/play/<game-id>) and the midway's overlay
+  launchdarkly.ts         connects the flags to LaunchDarkly
   midway/                 the walkable midway map
     world.ts              layout, movement and pathfinding (plain functions)
     world.test.ts
@@ -68,6 +69,7 @@ src/
     registry.ts           the CarnivalGame shape and the registry
     scores.ts             recordScore, bestScore, topScores
     prizes.ts             prize tiers
+    flags.ts              which booths are open, with every flag off by default
     theme.ts              colours, fonts and sizes
   games/
     index.ts              finds every game folder and registers it
@@ -110,7 +112,11 @@ that `src/games/index.ts` finds.
    animation frame and removes every listener it added.
 6. **Each game has a README** that says how to play and how scoring works, and
    stays true to the code.
-7. **One game per change.** A change to one game stays inside its folder, even
+7. **New games open behind a flag.** Set `flag: 'release-<game-id>'` on the
+   `CarnivalGame`. The booth stays closed until that LaunchDarkly flag is on, so
+   merging a game doesn't open it. Read flags through `src/carnival/flags.ts`,
+   and never turn a flag on from code or from a pull request.
+8. **One game per change.** A change to one game stays inside its folder, even
    for a new game. Changes to `src/carnival/` are their own change.
 
 ## Working on an issue
