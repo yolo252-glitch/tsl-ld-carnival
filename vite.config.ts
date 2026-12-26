@@ -5,6 +5,6 @@ export default defineConfig({
   base: './',
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'launchdarkly-release-gate/tests/**/*.test.ts'],
   },
 });

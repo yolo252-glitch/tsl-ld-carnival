@@ -138,6 +138,9 @@ testers only, a person makes these settings on `release-ring-toss`:
 2. Keep the default rule and the off variation serving `false`.
 3. Turn the flag on.
 
+The weekly flag check approves exactly that rule. If you change its name or who it
+matches, the check files an issue until you update the approval in `tessl.json`.
+
 Anyone can use the switch, so it shows how targeting works. It doesn't keep a
 feature secret. It goes back to off when the page reloads.
 

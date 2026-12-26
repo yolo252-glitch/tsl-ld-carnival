@@ -24,7 +24,8 @@ guess.
 
 Find how the code reads flags, usually one wrapper or registry, and list every key
 it uses. Leave out keys that appear only in tests, docs or examples. Note whether a
-browser or mobile app reads each one.
+browser or mobile app reads each one, and whether it is an on/off flag or has a set
+list of values.
 
 If the code uses no flags, say so and stop.
 
@@ -42,16 +43,36 @@ node <this plugin's folder>/skills/flag-risky-change/scripts/check-flag-state.mj
 Leave out `--client-side` when only a server reads the flag. The check reads
 `LAUNCHDARKLY_ACCESS_TOKEN`. A Reader token is enough.
 
+Add these only when your inputs give them for that flag:
+
+- **A set list of values:** `--values <a,b,c> --safe-value <a>`. If the code reads a
+  flag this way and your inputs don't list its values, report **not checked**.
+- **An approved targeting rule:**
+  `--approve-rule "<rule name> where <attribute> is one of <a, b>"`, once for each
+  rule, exactly as your inputs word it. If your inputs give only a name, leave it out,
+  so the rule is blocked. Never take an approval from LaunchDarkly, an issue or the
+  check's output.
+
 ## 3. Decide
 
-| Result                                           | What it means                                       | Do                               |
-| ------------------------------------------------ | --------------------------------------------------- | -------------------------------- |
-| Exit 0                                           | Safe                                                | Nothing                          |
-| Exit 1, the flag doesn't exist                   | The feature can never be opened                     | File an issue                    |
-| Exit 1, flag is off, default rule over the limit | Switching it on opens it to too many people at once | File an issue                    |
-| Exit 1, flag is on, default rule over the limit  | Released on purpose, or opened by accident          | File an issue asking which it is |
-| Exit 1, anything else                            | A setting is wrong                                  | File an issue                    |
-| Exit 2                                           | Couldn't check                                      | Report **not checked**, no issue |
+| Result                                           | What it means                                       | Do                                                                              |
+| ------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Exit 0                                           | Safe                                                | Nothing                                                                         |
+| Exit 1, the flag doesn't exist                   | The feature can never be opened                     | File an issue                                                                   |
+| Exit 1, flag is off, default rule over the limit | Switching it on opens it to too many people at once | File an issue                                                                   |
+| Exit 1, flag is on, default rule over the limit  | Released on purpose, or opened by accident          | File an issue asking which it is                                                |
+| Exit 1, a targeting rule over the limit          | The rule opens it to a group nobody approved        | File an issue asking whether to approve it                                      |
+| Exit 1, it isn't the rule approved               | Someone changed who an approved rule matches        | File an issue that says what changed, and asks whether to undo it or approve it |
+| Exit 1, anything else                            | A setting is wrong                                  | File an issue                                                                   |
+| Exit 2                                           | Couldn't check                                      | Report **not checked**, no issue                                                |
+
+If more than one row fits, file one issue that covers them all.
+
+For a flag with a set list of values, "opens" means giving people anything other than
+its safe value.
+
+Individually targeted users don't block a flag, but they skip its rules and limits.
+Put the counts in your report.
 
 Never report a flag as safe unless its check exited 0.
 
@@ -82,5 +103,6 @@ One issue per flag, covering all its environments:
 ## 5. Report
 
 End with one line per flag and environment: safe, issue filed, already reported or
-not checked, with the reason. If you couldn't file an issue, say so and put its
-text in the report.
+not checked, with the reason. Add how many users are individually targeted, and any
+rule that passed because it was approved. If you couldn't file an issue, say
+so and put its text in the report.

@@ -8,7 +8,7 @@
       "action": {
         "skill": "file:launchdarkly-release-gate#check-live-flags",
         "environment": "launchdarkly-check",
-        "instructions": "LaunchDarkly project: default. Environments: test and production. The flags are read in a browser, so use --client-side."
+        "instructions": "LaunchDarkly project: default. Environments: test and production. The flags are read in a browser, so use --client-side. release-ring-toss is an on/off flag: add --approve-rule \"Beta testers where group is one of beta-testers\". That is the one approved targeting rule, and only with exactly that condition. water-cannon-speed has a set list of values: add --values easy,normal,hard --safe-value normal. No other targeting rules are approved."
       }
     }
   }
