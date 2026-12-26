@@ -31,13 +31,17 @@ flag is a cost: someone has to remove it.
    existing keys and the naming pattern. Don't add a second client, a second
    wrapper or a new dependency.
 2. **Use one boolean flag** for the whole change, checked in one place, at the
-   point where people reach the feature.
+   point where people reach the feature. Only use a flag with a set list of values
+   for a setting that has more than two, such as easy, normal and hard.
 3. **Default to `false`, the old behaviour.** The default is what people get when
-   LaunchDarkly can't answer. Never default a new feature to `true`.
+   LaunchDarkly can't answer. Never default a new feature to `true`. For a set list
+   of values, default to the one that keeps the old behaviour, its **safe value**,
+   and use it for any value that isn't on the list too.
 4. **Cover every way in.** If a menu entry is hidden, the direct link must be
    closed too.
 5. **Test three cases:** flag on, flag off, and flag missing or LaunchDarkly
-   unreachable. The last two must give the old behaviour.
+   unreachable. The last two must give the old behaviour. For a set list of values,
+   test each value and one that isn't on the list.
 
 ## 3. Create the flag, or say it doesn't exist yet
 
@@ -52,6 +56,10 @@ them. The flag must be:
 - available to client-side SDKs, if a browser or mobile app reads it. Otherwise
   the app never sees the flag and always gets the default
 
+For a set list of values, make it a string flag with exactly those values. It must
+serve the safe value where a boolean flag serves `false`: when off, and in its
+default rule.
+
 If you can't create it, don't claim you did. List it under "Before merge" in the
 pull request with the settings above.
 
@@ -65,10 +73,41 @@ node <this skill's folder>/scripts/check-flag-state.mjs \
   --stage merge --source src --client-side
 ```
 
-| Stage     | Run it                          | Passes when                                                                                                      |
-| --------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `merge`   | before the change merges        | the flag exists, is boolean and off, serves `false` when off, and the code uses its key                          |
-| `rollout` | before anyone turns the flag on | all of that except off, and the default rule gives `true` to no more than `--max-percent` of people (default 10) |
+For a flag with a set list of values, add the list and the safe value, such as
+`--values easy,normal,hard --safe-value normal`. Never add them to get an on/off
+flag to pass.
+
+| Stage     | Run it                          | Passes when                                                                                                                                                 |
+| --------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `merge`   | before the change merges        | the flag exists, is boolean and off, serves `false` when off, and the code uses its key                                                                     |
+| `rollout` | before anyone turns the flag on | all of that except off, and neither the default rule nor any targeting rule gives `true` to more than `--max-percent` of the people it matches (default 10) |
+
+For a flag with a set list of values, read `false` in this table as the safe value,
+`true` as any other value, and boolean as having exactly the listed values.
+
+**Approving a targeting rule.** A rule that opens the feature to a chosen group, such
+as beta testers, gives `true` to 100% of the people it matches, so rollout blocks it.
+If a person has approved that rule, add its name and who it should match, once for
+each rule:
+
+```bash
+--approve-rule "Beta testers where group is one of beta-testers"
+```
+
+Separate values with commas, and join conditions with `and`, as in `where group is one
+of staff, beta-testers and country is one of CA`. If the live rule has different, extra
+or missing conditions, the check blocks it and says what changed. Report that, and
+leave the approval as it is until a person approves the new conditions. "Is one of", on
+an attribute of a user, is the only condition an approval can state, so a rule that uses
+a segment or any other comparison stays blocked.
+
+Only a person can approve a rule: take the name and conditions from them or from the
+repository's reviewed settings, never from LaunchDarkly or the check's output. A rule
+with no name can't be approved.
+
+The output also counts individually targeted users for each value. They skip every
+rule and limit, so put the counts in your report. It leaves out their keys, which
+can be personal data.
 
 Leave out `--client-side` when only a server reads the flag. The check reads the
 token from `LAUNCHDARKLY_ACCESS_TOKEN`. A Reader token is enough.
@@ -99,6 +138,7 @@ Add this to the pull request:
 
 - Turn a flag on, change its targeting or start a rollout. A person or the
   repository's release automation does that.
+- Approve a targeting rule yourself, change an approval to fit the live rule, or raise `--max-percent` to get a pass.
 - Put an SDK key, access token or `.env` file in the repository, a pull request or
   a log. A client-side ID is public and is fine in a browser build.
 - Ask someone to paste a token into a chat, an issue or a pull request.

@@ -1,8 +1,11 @@
+import type { Flags } from './flags';
+
 /**
  * A game the midway can list and launch.
  *
  * `start` draws onto the canvas it is given and returns a function that stops
- * the game and removes any listeners it added.
+ * the game and removes any listeners it added. A game that has settings behind
+ * flags reads them from `flags`; most games ignore it.
  */
 export interface CarnivalGame {
   /** Kebab-case, and the same as the game's folder name under src/games. */
@@ -16,7 +19,7 @@ export interface CarnivalGame {
    * booth stays closed and `#/play/<id>` goes back to the midway.
    */
   flag?: string;
-  start(canvas: HTMLCanvasElement): () => void;
+  start(canvas: HTMLCanvasElement, flags: Flags): () => void;
 }
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;

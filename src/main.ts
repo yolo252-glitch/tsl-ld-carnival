@@ -9,7 +9,14 @@ import { carnivalLink, REPO_URL, shareLinks } from './share';
 
 applyTheme();
 
-const flags = connectFlags(import.meta.env.VITE_LD_CLIENT_SIDE_ID);
+const { flags, setBetaTester } = connectFlags(import.meta.env.VITE_LD_CLIENT_SIDE_ID);
+
+/** The beta tester switch. It lasts until the page reloads. */
+const beta = {
+  on: false,
+  waiting: false,
+  note: setBetaTester ? '' : 'Set up LaunchDarkly to use this.',
+};
 
 const app = document.querySelector<HTMLElement>('#app')!;
 let stop: (() => void) | undefined;
@@ -17,6 +24,29 @@ let stop: (() => void) | undefined;
 function bestText(game: CarnivalGame): string {
   const best = bestScore(game.id);
   return best === undefined ? 'No scores yet' : `Best: ${best}`;
+}
+
+function showBetaSwitch() {
+  const input = app.querySelector<HTMLInputElement>('.midway-beta input');
+  if (!input) return;
+  input.checked = beta.on;
+  input.disabled = !setBetaTester;
+  input.setAttribute('aria-busy', String(beta.waiting));
+  app.querySelector('.midway-beta .note')!.textContent = beta.note;
+}
+
+async function switchBetaTester(on: boolean) {
+  // One change at a time, so the switch always matches what LaunchDarkly was told.
+  if (setBetaTester && !beta.waiting) {
+    beta.on = on;
+    beta.waiting = true;
+    beta.note = 'Asking LaunchDarkly…';
+    showBetaSwitch();
+    const answered = await setBetaTester(on);
+    beta.waiting = false;
+    beta.note = answered ? '' : "LaunchDarkly hasn't answered, so nothing has changed yet.";
+  }
+  showBetaSwitch();
 }
 
 function renderMidway() {
@@ -44,6 +74,10 @@ function renderMidway() {
       <nav class="midway-guide" aria-label="Booths">
         <h2>Booths</h2>
         <ul></ul>
+        <div class="midway-beta">
+          <label><input type="checkbox" role="switch" /> Pretend to be a beta tester</label>
+          <p class="note" aria-live="polite"></p>
+        </div>
       </nav>
       <div class="booth-card" aria-live="polite" hidden>
         <h2></h2>
@@ -61,6 +95,10 @@ function renderMidway() {
     app.querySelector<HTMLAnchorElement>('.share-linkedin')!.href = share.linkedIn;
     app.querySelector<HTMLElement>('.midway-share')!.hidden = false;
   }
+
+  const betaInput = app.querySelector<HTMLInputElement>('.midway-beta input')!;
+  betaInput.addEventListener('change', () => void switchBetaTester(betaInput.checked));
+  showBetaSwitch();
 
   const guide = app.querySelector('.midway-guide ul')!;
   for (const game of registry.all()) {
@@ -120,7 +158,7 @@ function renderGame(game: CarnivalGame) {
       <canvas></canvas>
     </section>`;
   app.querySelector('h1')!.textContent = game.name;
-  stop = game.start(app.querySelector('canvas')!);
+  stop = game.start(app.querySelector('canvas')!, flags);
 }
 
 function route() {
@@ -139,12 +177,20 @@ const openIds = () =>
 let lastOpen = openIds();
 
 // Redraw only when a booth opened or closed, so an unrelated flag change
-// doesn't walk the visitor back to the gate or restart a round.
+// doesn't restart a round.
 flags.onChange(() => {
+  if (!beta.waiting && setBetaTester) {
+    // A late answer still counts, so stop saying there wasn't one.
+    beta.note = '';
+    showBetaSwitch();
+  }
   const open = openIds();
   if (open === lastOpen) return;
   lastOpen = open;
+  const usedSwitch = document.activeElement?.closest('.midway-beta') != null;
   route();
+  // Redrawing replaces the switch, so keep keyboard users where they were.
+  if (usedSwitch) app.querySelector<HTMLInputElement>('.midway-beta input')?.focus();
 });
 
 window.addEventListener('hashchange', route);

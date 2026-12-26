@@ -146,7 +146,6 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
 
   const play = (booth: BoothSlot | undefined) => {
     if (!booth?.gameId || statusOf(booth) !== 'open') return;
-    returnTo = { x: player.x, y: player.y };
     options.onPlay(booth.gameId);
   };
 
@@ -160,7 +159,12 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       player.path = [];
       destination = undefined;
       event.preventDefault();
-    } else if (PLAY_KEYS.has(event.code) && !isControl(event.target) && inReach?.gameId) {
+    } else if (
+      PLAY_KEYS.has(event.code) &&
+      // Enter and Space work the focused link or switch. E never does.
+      (event.code === 'KeyE' || !isControl(event.target)) &&
+      inReach?.gameId
+    ) {
       event.preventDefault();
       play(inReach);
     }
@@ -445,6 +449,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       if (booth) walkToBooth(booth);
     },
     stop() {
+      returnTo = { x: player.x, y: player.y };
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('keydown', onKeyDown);

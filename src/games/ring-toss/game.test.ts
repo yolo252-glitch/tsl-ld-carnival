@@ -3,7 +3,11 @@ import { createFlags, isOpen } from '../../carnival';
 import { FLIGHT_SECONDS, RINGS, caughtBottle, createState, ringToss, step, toss } from './game';
 
 const clientServing = (value: boolean | undefined) =>
-  createFlags({ boolVariation: (_key, fallback) => value ?? fallback, on: () => {} });
+  createFlags({
+    boolVariation: (_key, fallback) => value ?? fallback,
+    stringVariation: (_key, fallback) => fallback,
+    on: () => {},
+  });
 
 describe('ring toss', () => {
   it('starts with every ring and no score', () => {

@@ -22,7 +22,9 @@ Your final score is saved to the carnival's score board when the round ends.
 ## Release
 
 The booth opens when the LaunchDarkly flag `release-ring-toss` is on. While it's
-off, or LaunchDarkly can't be reached, the booth stays closed.
+off, or LaunchDarkly can't be reached, the booth stays closed. A targeting rule on
+the flag can open it for beta testers only: see
+[Open new games with LaunchDarkly](../../../README.md#open-new-games-with-launchdarkly).
 
 ## Files
 

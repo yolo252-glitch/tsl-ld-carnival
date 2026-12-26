@@ -128,6 +128,26 @@ carnival runs as usual.
 4. When you create a flag, make it available to client-side SDKs, or the browser
    can't see it.
 
+**Open a game for beta testers only.** The midway has a switch, **Pretend to be a
+beta tester**. It tells LaunchDarkly that this visitor's `group` is `beta-testers`,
+and nothing personal: every visitor is anonymous. To open Ring Toss for beta
+testers only, a person makes these settings on `release-ring-toss`:
+
+1. Add a targeting rule called `Beta testers`: if `group` is one of `beta-testers`,
+   serve `true`.
+2. Keep the default rule and the off variation serving `false`.
+3. Turn the flag on.
+
+The weekly flag check approves exactly that rule. If you change its name or who it
+matches, the check files an issue until you update the approval in `tessl.json`.
+
+Anyone can use the switch, so it shows how targeting works. It doesn't keep a
+feature secret. It goes back to off when the page reloads.
+
+The water cannon uses a flag with set values instead of on and off:
+`water-cannon-speed` can be `easy`, `normal` or `hard`. Without it, the speed is
+`normal`.
+
 The carnival shows closed games and their flag keys to help you learn. A real product should not show unreleased features or flag names to visitors.
 
 ### Your fork is public

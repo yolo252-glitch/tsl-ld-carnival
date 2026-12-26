@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { createFlags, type Flags } from '../../carnival';
 import {
   CANNON,
+  SPEED_FLAG,
   TANK_SIZE,
   createState,
   fire,
   isHit,
+  readSpeed,
   scoreForHit,
+  setSpeed,
   step,
   type Target,
 } from './game';
@@ -76,5 +80,64 @@ describe('water cannon', () => {
     const slow = scoreForHit({ ...target, speed: 60 });
     const fast = scoreForHit({ ...target, speed: -180 });
     expect(Math.max(fast, slow)).toBeGreaterThanOrEqual(slow);
+  });
+});
+
+describe('water cannon speed', () => {
+  /** Flags where only the speed flag has a value, or none do. */
+  const serving = (value?: string): Flags =>
+    createFlags({
+      boolVariation: (_key, fallback) => fallback,
+      stringVariation: (key, fallback) => (key === SPEED_FLAG ? (value ?? fallback) : fallback),
+      on: () => {},
+    });
+  const speeds = (state: ReturnType<typeof createState>) => [
+    ...new Set(state.targets.map((t) => t.speed)),
+  ];
+
+  it('reads easy, normal and hard from the flag', () => {
+    expect(readSpeed(serving('easy'))).toBe('easy');
+    expect(readSpeed(serving('normal'))).toBe('normal');
+    expect(readSpeed(serving('hard'))).toBe('hard');
+  });
+
+  it('is normal when the flag is missing, unreachable or has an unknown value', () => {
+    expect(readSpeed(serving())).toBe('normal');
+    expect(readSpeed(createFlags())).toBe('normal');
+    expect(readSpeed(serving('ludicrous'))).toBe('normal');
+  });
+
+  it('moves the targets slower on easy and faster on hard', () => {
+    expect(speeds(createState('easy'))).toEqual([90, -60, 30]);
+    expect(speeds(createState('normal'))).toEqual([180, -120, 60]);
+    expect(speeds(createState('hard'))).toEqual([270, -180, 90]);
+    expect(createState()).toEqual(createState('normal'));
+  });
+
+  it('scores each speed as the README says', () => {
+    const points = (speed: 'easy' | 'normal' | 'hard') => [
+      ...createState(speed)
+        .targets.filter((_, i) => i % 3 === 0)
+        .map(scoreForHit),
+    ];
+    expect(points('easy')).toEqual([20, 10, 10]);
+    expect(points('normal')).toEqual([30, 20, 10]);
+    expect(points('hard')).toEqual([50, 30, 20]);
+  });
+
+  it('can change speed before the first shot, without moving the targets', () => {
+    const state = createState('normal');
+    step(state, 0.5);
+    const before = state.targets.map((t) => t.x);
+    setSpeed(state, 'hard');
+    expect(speeds(state)).toEqual([270, -180, 90]);
+    expect(state.targets.map((t) => t.x)).toEqual(before);
+  });
+
+  it('keeps one speed for the round once a shot is fired', () => {
+    const state = createState('normal');
+    fire(state, 400, 0);
+    setSpeed(state, 'hard');
+    expect(speeds(state)).toEqual([180, -120, 60]);
   });
 });
