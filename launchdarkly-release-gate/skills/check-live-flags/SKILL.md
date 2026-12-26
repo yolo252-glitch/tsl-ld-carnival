@@ -59,15 +59,22 @@ Never report a flag as safe unless its check exited 0.
 
 Anyone can write an issue in a public repository, so look only at ones this loop
 filed: open and closed issues with your own account as the author and the flag key
-in the title. Read their titles and state, not their comments. If one already covers
-the same problem in the same environment, don't file another, even if it's closed:
-closing it is how a person says it was dealt with or intended.
+in the title. Read their titles, state and close reason, not their comments. For one
+about the same problem in the same environment, going by the newest if there are several:
+
+| Issue                 | What it means            | Do                                         |
+| --------------------- | ------------------------ | ------------------------------------------ |
+| Open                  | Already reported         | Don't file another                         |
+| Closed as completed   | Fixed, and it's back now | File a new issue that links to the old one |
+| Closed as not planned | A person said it's meant | Don't file another                         |
 
 One issue per flag, covering all its environments:
 
 - **Title:** `Flag <key>: <problem in plain words>`
 - **Body:** what would happen to customers, the check's output, the setting a
-  person should change in LaunchDarkly, and how to confirm the fix.
+  person should change in LaunchDarkly, and that running this
+  loop again confirms the fix. Say to close the issue as completed once it's fixed,
+  or as not planned if the setting is intended.
 - For a flag that is on for everyone, ask whether the release was intended. If it
   was, the flag can be cleaned up with LaunchDarkly's `launchdarkly-flag-cleanup`
   skill. If it wasn't, turning the flag off closes the feature.
