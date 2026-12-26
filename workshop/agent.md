@@ -382,7 +382,7 @@ factory ships the fix.
 
    - [ ] `tessl.json` has the schedule, weekly, in `<environment>`, and keeps
          its other keys.
-   - [ ] `tessl schedule validate` says the schedules block is valid.
+   - [ ] `tessl loop validate` says the schedules block is valid.
    - [ ] `npm run check` passes.
    ```
 
@@ -390,7 +390,7 @@ factory ships the fix.
 
 4. Merge the factory's pull request. Tessl reads `tessl.json` from `main`, and
    the loop appears on the Loops page.
-5. Ask your agent to run the loop once now with `tessl schedule trigger`,
+5. Ask your agent to run the loop once now with `tessl loop trigger`,
    instead of waiting for the schedule. Every run uses credits, and weekly is
    plenty for a repo this size.
 
@@ -504,7 +504,7 @@ credits a month.
 Scheduled loops keep running, and using credits, until you stop them, so
 switch them off before you leave. The automations setup turned on live in
 Tessl, not in your repository: pause one on the **Loops** page in the Tessl
-app, run `tessl schedule pause <loop id>`, or ask your agent to **Switch off my
+app, run `tessl loop pause <loop id>`, or ask your agent to **Switch off my
 scheduled loops**. A schedule you added to `tessl.json` in track B can also be
 removed from `tessl.json` on your default branch.
 
