@@ -106,6 +106,22 @@ sets up Node, the GitHub CLI and the Tessl CLI, and installs everything, all in
 your browser.
 Run `npm run dev` in its terminal and the carnival opens in a new tab.
 
+### Open new games with LaunchDarkly
+
+A game with a `flag` keeps its booth closed until that LaunchDarkly flag is on.
+Turning the flag off closes the booth again within seconds, with no redeploy.
+Without LaunchDarkly set up, flagged games stay closed and the rest of the
+carnival runs as usual.
+
+1. In LaunchDarkly, copy your environment's **client-side ID**. It's public, so it
+   can ship in the page. Don't use the SDK key.
+2. On your laptop, put `VITE_LD_CLIENT_SIDE_ID=<client-side ID>` in `.env.local`,
+   which git ignores.
+3. For your deployed carnival, add it as a repository **variable** named
+   `LD_CLIENT_SIDE_ID` under **Settings → Secrets and variables → Actions**.
+4. When you create a flag, make it available to client-side SDKs, or the browser
+   can't see it.
+
 ### Your fork is public
 
 Anyone can see your fork's code, issues and pull requests, and its `tessl.json`

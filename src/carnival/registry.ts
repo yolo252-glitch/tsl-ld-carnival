@@ -10,6 +10,12 @@ export interface CarnivalGame {
   name: string;
   /** One sentence, shown on the midway. */
   description: string;
+  /**
+   * The LaunchDarkly flag that opens this booth. Leave it out for a game that is
+   * always open. While the flag is off, or LaunchDarkly can't be reached, the
+   * booth stays closed and `#/play/<id>` goes back to the midway.
+   */
+  flag?: string;
   start(canvas: HTMLCanvasElement): () => void;
 }
 

@@ -1,0 +1,7 @@
+{
+  "name": "andrew-mackenzie/launchdarkly-release-gate",
+  "version": "0.1.0",
+  "description": "Ship risky agent changes behind a LaunchDarkly flag, and check the flag's real state before merge and before rollout.",
+  "private": true,
+  "skills": "skills"
+}
