@@ -71,7 +71,7 @@ src/
     registry.ts           the CarnivalGame shape and the registry
     scores.ts             recordScore, bestScore, topScores
     prizes.ts             prize tiers
-    flags.ts              which booths are open, with every flag off by default
+    flags.ts              reads flags, with a safe fallback for each, and says which booths are open
     theme.ts              colours, fonts and sizes
   games/
     index.ts              finds every game folder and registers it
@@ -117,7 +117,9 @@ that `src/games/index.ts` finds.
 7. **New games open behind a flag.** Set `flag: 'release-<game-id>'` on the
    `CarnivalGame`. The booth stays closed until that LaunchDarkly flag is on, so
    merging a game doesn't open it. Read flags through `src/carnival/flags.ts`,
-   and never turn a flag on from code or from a pull request.
+   and never turn a flag on from code or from a pull request. For a setting with a
+   set list of values, such as `water-cannon-speed`, use `flags.choice` with a safe
+   fallback. `start` gets the flags as its second argument.
 8. **One game per change.** A change to one game stays inside its folder, even
    for a new game. Changes to `src/carnival/` are their own change.
 

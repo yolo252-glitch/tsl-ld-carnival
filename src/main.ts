@@ -120,7 +120,7 @@ function renderGame(game: CarnivalGame) {
       <canvas></canvas>
     </section>`;
   app.querySelector('h1')!.textContent = game.name;
-  stop = game.start(app.querySelector('canvas')!);
+  stop = game.start(app.querySelector('canvas')!, flags);
 }
 
 function route() {

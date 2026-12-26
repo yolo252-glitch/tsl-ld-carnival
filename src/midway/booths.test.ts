@@ -20,6 +20,7 @@ const games = [flagged, always];
 function flagsServing(on: boolean) {
   const client: FlagClient = {
     boolVariation: (key, defaultValue) => (key === flagged.flag ? on : defaultValue),
+    stringVariation: (_key, defaultValue) => defaultValue,
     on: () => {},
   };
   return createFlags(client);

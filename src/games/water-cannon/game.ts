@@ -1,4 +1,4 @@
-import { canvasFont, recordScore, theme, type CarnivalGame } from '../../carnival';
+import { canvasFont, recordScore, theme, type CarnivalGame, type Flags } from '../../carnival';
 
 const { width: WIDTH, height: HEIGHT } = theme.canvas;
 
@@ -11,6 +11,13 @@ const RAILS = [
   { y: 290, speed: 60, radius: 34 },
 ];
 const TARGETS_PER_RAIL = 3;
+
+/** The LaunchDarkly flag that sets how fast the targets move. */
+export const SPEED_FLAG = 'water-cannon-speed';
+export const SPEEDS = ['easy', 'normal', 'hard'] as const;
+export type Speed = (typeof SPEEDS)[number];
+/** How many times faster than normal the targets move. */
+const SPEED_FACTOR: Record<Speed, number> = { easy: 0.5, normal: 1, hard: 1.5 };
 
 export interface Target {
   x: number;
@@ -42,17 +49,32 @@ export interface WaterCannonState {
   phase: 'playing' | 'over';
 }
 
-export function createState(): WaterCannonState {
+/** The speed the flag asks for, or normal if it has no usable answer. */
+export function readSpeed(flags: Flags): Speed {
+  return flags.choice(SPEED_FLAG, SPEEDS, 'normal');
+}
+
+export function createState(speed: Speed = 'normal'): WaterCannonState {
   const spacing = WIDTH / TARGETS_PER_RAIL;
   const targets = RAILS.flatMap((rail) =>
     Array.from({ length: TARGETS_PER_RAIL }, (_, i) => ({
       x: spacing * i + spacing / 2,
       y: rail.y,
       radius: rail.radius,
-      speed: rail.speed,
+      speed: rail.speed * SPEED_FACTOR[speed],
     })),
   );
   return { targets, shots: [], splashes: [], tank: TANK_SIZE, score: 0, phase: 'playing' };
+}
+
+/**
+ * Changes how fast the targets move, but only before the first shot, so a round
+ * keeps one speed from start to finish.
+ */
+export function setSpeed(state: WaterCannonState, speed: Speed): void {
+  if (state.tank < TANK_SIZE) return;
+  const fresh = createState(speed);
+  state.targets.forEach((target, i) => (target.speed = fresh.targets[i].speed));
 }
 
 /** Faster targets are worth more: 10 points per 60 px/s, rounded up. */
@@ -204,13 +226,13 @@ export const waterCannon: CarnivalGame = {
   name: 'Water Cannon',
   description: 'Soak the targets before your tank runs dry. Faster targets score more.',
 
-  start(canvas) {
+  start(canvas, flags) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D is not available');
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
 
-    let state = createState();
+    let state = createState(readSpeed(flags));
     let scoreRecorded = false;
     const aim = { x: WIDTH / 2, y: 0 };
 
@@ -225,9 +247,11 @@ export const waterCannon: CarnivalGame = {
     const onDown = (event: PointerEvent) => {
       Object.assign(aim, toCanvas(event));
       if (state.phase === 'over') {
-        state = createState();
+        state = createState(readSpeed(flags));
         scoreRecorded = false;
       } else {
+        // On a direct link the flag can arrive after the game starts, so look again.
+        setSpeed(state, readSpeed(flags));
         fire(state, aim.x, aim.y);
       }
     };

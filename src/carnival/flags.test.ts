@@ -14,6 +14,7 @@ function fakeClient(values: Record<string, boolean>) {
   const listeners: (() => void)[] = [];
   const client: FlagClient = {
     boolVariation: (key, defaultValue) => values[key] ?? defaultValue,
+    stringVariation: (_key, defaultValue) => defaultValue,
     on: (_event, listener) => void listeners.push(listener),
   };
   const set = (key: string, value: boolean) => {
@@ -56,5 +57,35 @@ describe('flags', () => {
     flags.onChange(() => seen.push(isOpen(flagged, flags)));
     set('release-ring-toss', false);
     expect(seen).toEqual([false]);
+  });
+});
+
+describe('flags with a set list of values', () => {
+  const SPEEDS = ['easy', 'normal', 'hard'] as const;
+  const serving = (value: string | undefined) =>
+    createFlags({
+      boolVariation: (_key, defaultValue) => defaultValue,
+      stringVariation: (_key, defaultValue) => value ?? defaultValue,
+      on: () => {},
+    });
+
+  it('gives the value LaunchDarkly serves', () => {
+    for (const speed of SPEEDS) {
+      expect(serving(speed).choice('speed', SPEEDS, 'normal')).toBe(speed);
+    }
+  });
+
+  it('falls back when the flag is missing', () => {
+    expect(serving(undefined).choice('speed', SPEEDS, 'normal')).toBe('normal');
+  });
+
+  it('falls back when the value is not on the list', () => {
+    for (const odd of ['ludicrous', 'HARD', '']) {
+      expect(serving(odd).choice('speed', SPEEDS, 'normal')).toBe('normal');
+    }
+  });
+
+  it('falls back when there is no LaunchDarkly client', () => {
+    expect(createFlags().choice('speed', SPEEDS, 'normal')).toBe('normal');
   });
 });

@@ -128,6 +128,10 @@ carnival runs as usual.
 4. When you create a flag, make it available to client-side SDKs, or the browser
    can't see it.
 
+The water cannon uses a flag with set values instead of on and off:
+`water-cannon-speed` can be `easy`, `normal` or `hard`. Without it, the speed is
+`normal`.
+
 The carnival shows closed games and their flag keys to help you learn. A real product should not show unreleased features or flag names to visitors.
 
 ### Your fork is public
