@@ -1,6 +1,6 @@
 ---
 name: check-live-flags
-description: Check the real LaunchDarkly state of every feature flag a repository's code uses, and file a GitHub issue for each one that is missing, unsafe to switch on, or open to more people than expected. Use when running the daily flag loop, or when asked whether the flags in this repository are still safe. Files issues only; never changes code or flags.
+description: Check the real LaunchDarkly state of every feature flag a repository's code uses, and file a GitHub issue for each one that is missing, unsafe to switch on, or open to more people than expected. Use when running the scheduled flag loop, or when asked whether the flags in this repository are still safe. Files issues only; never changes code or flags.
 ---
 
 # Check live flags

@@ -1,9 +1,9 @@
 {
   "name": "andrew-mackenzie/tessl-carnival",
   "schedules": {
-    "daily-flag-check": {
+    "weekly-flag-check": {
       "description": "Checks every LaunchDarkly flag the carnival uses and files an issue for any that is unsafe.",
-      "cron": "0 8 * * *",
+      "cron": "0 8 * * 1",
       "timezone": "America/Toronto",
       "action": {
         "skill": "file:launchdarkly-release-gate#check-live-flags",
