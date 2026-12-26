@@ -175,7 +175,8 @@ kbd {
   list-style: none;
 }
 
-.midway-guide a {
+.midway-guide a,
+.midway-guide .closed {
   display: flex;
   gap: 12px;
   justify-content: space-between;
@@ -188,6 +189,10 @@ kbd {
 .midway-guide a:hover .name,
 .midway-guide a:focus-visible .name {
   color: var(--color-accent);
+}
+
+.midway-guide .closed {
+  color: var(--color-muted);
 }
 
 .midway-guide .best {
@@ -213,6 +218,11 @@ kbd {
   box-shadow: none;
 }
 
+.booth-card.flagged {
+  border-style: dashed;
+  box-shadow: none;
+}
+
 .booth-card h2 {
   margin: 0 0 6px;
 }
@@ -220,6 +230,16 @@ kbd {
 .booth-card .description {
   margin: 0 0 10px;
   color: var(--color-muted);
+}
+
+.booth-card .flag {
+  margin: 0;
+  font-weight: bold;
+}
+
+.booth-card .flag code {
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
 }
 
 .booth-card .best {

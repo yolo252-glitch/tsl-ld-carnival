@@ -1,5 +1,6 @@
 import { canvasFont, theme } from '../carnival';
 import bannerUrl from './aidevcon-banner.png';
+import type { BoothStatus } from './booths';
 import { palette } from './palette';
 import {
   CART_KINDS,
@@ -1374,6 +1375,12 @@ const CLOSED_SCHEME = {
   awningShade: [palette.closedShade, palette.metalShade],
 } as const;
 
+const SIGN_COLORS = {
+  open: { board: palette.cream, edge: palette.red, text: palette.red },
+  flagged: { board: palette.cream, edge: palette.closedShade, text: palette.closedShade },
+  empty: { board: palette.metal, edge: palette.closedShade, text: palette.closedShade },
+} as const;
+
 const BOOTH_WALL = 34;
 /** How far above a booth's footprint its sign hangs. */
 export const BOOTH_SIGN_HEIGHT = BOOTH_WALL + 22;
@@ -1388,9 +1395,19 @@ function target(ctx: Ctx, r: number) {
   });
 }
 
-function booth(ctx: Ctx, slot: BoothSlot, name: string, t: number, glow: boolean) {
-  const open = slot.gameId !== undefined;
-  const scheme = open ? BOOTH_SCHEMES[slot.index % BOOTH_SCHEMES.length] : CLOSED_SCHEME;
+function booth(
+  ctx: Ctx,
+  slot: BoothSlot,
+  name: string,
+  status: BoothStatus,
+  t: number,
+  glow: boolean,
+) {
+  const open = status === 'open';
+  // A booth closed by its flag keeps its colours but has its shutters down, so
+  // it doesn't look like an empty one.
+  const scheme =
+    status === 'empty' ? CLOSED_SCHEME : BOOTH_SCHEMES[slot.index % BOOTH_SCHEMES.length];
   const x0 = slot.x + 0.15;
   const y0 = slot.y + 0.15;
   const s = 1.7;
@@ -1522,16 +1539,7 @@ function booth(ctx: Ctx, slot: BoothSlot, name: string, t: number, glow: boolean
       target(ctx, 9);
       ctx.restore();
     }
-    signBoard(
-      ctx,
-      name,
-      60,
-      16,
-      open
-        ? { board: palette.cream, edge: palette.red, text: palette.red }
-        : { board: palette.metal, edge: palette.closedShade, text: palette.closedShade },
-      glow,
-    );
+    signBoard(ctx, name, 60, 16, SIGN_COLORS[status], glow);
     if (open) {
       for (let i = 0; i < 8; i++) {
         ctx.fillStyle = Math.sin(t * 5 + i * 1.3) > -0.2 ? palette.gold : palette.goldShade;
@@ -1777,8 +1785,15 @@ export function drawProp(ctx: Ctx, prop: Prop, t: number) {
   }
 }
 
-export function drawBooth(ctx: Ctx, slot: BoothSlot, name: string, t: number, glow: boolean) {
-  booth(ctx, slot, name, t, glow);
+export function drawBooth(
+  ctx: Ctx,
+  slot: BoothSlot,
+  name: string,
+  status: BoothStatus,
+  t: number,
+  glow: boolean,
+) {
+  booth(ctx, slot, name, status, t, glow);
 }
 
 /** A rounded callout with a line of text, pointing down at a screen point. */

@@ -70,6 +70,8 @@ building it, and come and find us to go further.
 The carnival is a small browser game. It ships with one game, the **water
 cannon**, and a midway you walk around: a sunny fairground with tents, rides and
 a booth for every game. Empty booths say "coming soon" until a game fills them.
+A booth whose game is waiting for its LaunchDarkly flag shows the game's name,
+"Closed by flag" and the flag's key.
 
 You grow your carnival by adding games through your factory. Each game lives in
 its own folder, and the midway finds it there, so a new game touches no shared
@@ -109,6 +111,8 @@ Run `npm run dev` in its terminal and the carnival opens in a new tab.
 ### Open new games with LaunchDarkly
 
 A game with a `flag` keeps its booth closed until that LaunchDarkly flag is on.
+Until then you can walk up to the booth and see which flag it's waiting for, but
+you can't play it, even with a direct link.
 Turning the flag off closes the booth again within seconds, with no redeploy.
 Without LaunchDarkly set up, flagged games stay closed and the rest of the
 carnival runs as usual.
@@ -121,6 +125,8 @@ carnival runs as usual.
    `LD_CLIENT_SIDE_ID` under **Settings → Secrets and variables → Actions**.
 4. When you create a flag, make it available to client-side SDKs, or the browser
    can't see it.
+
+The carnival shows closed games and their flag keys to help you learn. A real product should not show unreleased features or flag names to visitors.
 
 ### Your fork is public
 

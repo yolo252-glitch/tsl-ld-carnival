@@ -21,6 +21,7 @@ Add a ring toss game to the carnival.
 
 ## Done when
 
-- The ring toss booth shows on the midway and the game is playable at `#/play/ring-toss`.
-- Its best score shows on the midway after a round.
+- While the LaunchDarkly flag `release-ring-toss` is off, the ring toss booth stays closed on the midway and `#/play/ring-toss` doesn't open the game.
+- When a person turns the flag on, the booth opens and the game is playable at `#/play/ring-toss`.
+- While the flag is on, its best score shows on the midway after a round.
 - `npm run check` passes.

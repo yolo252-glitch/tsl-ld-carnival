@@ -310,7 +310,10 @@ don't clash.
 **Done when:** two or more of those changes are live at your Pages link.
 
 **Stretch:** play your new games, then write up the first thing you'd change
-in one of them as **Your own idea**, and label it.
+in one of them as **Your own idea**, and label it. A new game stays closed until
+a person turns on its LaunchDarkly flag, so its booth says "Closed by flag" until
+then. To set up LaunchDarkly and open it, follow
+[Open new games with LaunchDarkly](../README.md#open-new-games-with-launchdarkly).
 
 ### D: Set up a factory on your own repo
 
