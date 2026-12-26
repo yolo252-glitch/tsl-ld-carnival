@@ -28,11 +28,6 @@ The LaunchDarkly flag `water-cannon-speed` sets how fast the targets move: `easy
 can't be reached, the speed is `normal`. The speed is fixed once you fire the first
 shot of a round. The booth is always open, whatever the flag says.
 
-## Options
-
-Add `?shots=25` to the page URL to change the size of the tank, for example
-`http://localhost:5173/?shots=25#/play/water-cannon`.
-
 ## Files
 
 - `game.ts`: the game logic (`createState`, `readSpeed`, `setSpeed`, `fire`,
