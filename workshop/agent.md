@@ -426,7 +426,7 @@ don't clash.
 in one of them as **Your own idea**, and label it. A new game stays closed until
 a person turns on its LaunchDarkly flag, so its booth says "Closed by flag" until
 then. To set up LaunchDarkly and open it, follow
-[Open new games with LaunchDarkly](../README.md#open-new-games-with-launchdarkly).
+[Open and close booths with LaunchDarkly](launchdarkly.md).
 
 ### D: Set up a factory on your own repo
 

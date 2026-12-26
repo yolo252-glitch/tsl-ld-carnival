@@ -52,6 +52,7 @@ WORKSHOP.md               the workshop: the schedule, and a choice of two paths
 workshop/
   agent.md                the agent path: set up from your coding agent
   browser.md              the browser path: set up in the Tessl app
+  launchdarkly.md         a self-serve guide to opening booths with LaunchDarkly flags
 docs/midway.jpg           the screenshot at the top of the README
 docs/social-preview.jpg   the 1280x640 image for link previews and GitHub's social preview
 docs/jit-board-queue.md   the design for the workshop's advanced stretch

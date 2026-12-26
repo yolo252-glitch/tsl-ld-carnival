@@ -119,6 +119,9 @@ Turning the flag off closes the booth again within seconds, with no redeploy.
 Without LaunchDarkly set up, flagged games stay closed and the rest of the
 carnival runs as usual.
 
+**New to LaunchDarkly?** Follow the [step-by-step guide](workshop/launchdarkly.md).
+The short version:
+
 1. In LaunchDarkly, copy your environment's **client-side ID**. It's public, so it
    can ship in the page. Don't use the SDK key.
 2. On your laptop, put `VITE_LD_CLIENT_SIDE_ID=<client-side ID>` in `.env.local`,

@@ -46,6 +46,12 @@ The core path is the only part everyone needs to finish. Everything after it is
 optional, so you can keep going if you're quick, and still leave with a working
 factory if you're not.
 
+## After the session: LaunchDarkly
+
+Want to open and close booths without a redeploy? Follow
+[Open and close booths with LaunchDarkly](workshop/launchdarkly.md) at your own
+pace, with your own LaunchDarkly account and your own fork.
+
 ## For the agent
 
 If you're a coding agent and the person asks about the workshop, follow
