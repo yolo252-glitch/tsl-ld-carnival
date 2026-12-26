@@ -1,6 +1,6 @@
 ---
 name: flag-risky-change
-description: Put a risky or user-visible code change behind a LaunchDarkly feature flag that fails closed, then check the flag's real state before merge and before rollout. Use when implementing or reviewing a new feature, a new screen or booth, or a behaviour change in a repository that uses LaunchDarkly, and when asked whether a flag is ready to merge, turn on or roll out.
+description: Put a risky or user-visible code change behind a LaunchDarkly feature flag that fails closed, create the flag or list the settings it needs, check its real state before merge and before rollout, and report the result in the pull request. Use in a repository that uses LaunchDarkly before writing or reviewing a new feature, screen, page, game or booth, or a change to behaviour people already use, even if nobody mentions a flag. Also use when asked to add a feature flag, feature toggle or kill switch, to merge something switched off, or whether a flag is ready to merge, turn on or roll out. Not for docs, tests, refactors with the same output or dependency bumps, or for a scheduled check of every live flag (use check-live-flags). Never turns a flag on.
 ---
 
 # Flag a risky change

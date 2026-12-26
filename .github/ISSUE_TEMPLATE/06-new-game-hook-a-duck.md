@@ -21,6 +21,7 @@ Add a hook a duck game to the carnival.
 
 ## Done when
 
-- The hook a duck booth shows on the midway and the game is playable at `#/play/hook-a-duck`.
-- Its best score shows on the midway after a round.
+- While the LaunchDarkly flag `release-hook-a-duck` is off, the hook a duck booth stays closed on the midway and `#/play/hook-a-duck` doesn't open the game.
+- When a person turns the flag on, the booth opens and the game is playable at `#/play/hook-a-duck`.
+- While the flag is on, its best score shows on the midway after a round.
 - `npm run check` passes.

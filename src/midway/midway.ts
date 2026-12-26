@@ -1,3 +1,4 @@
+import type { BoothStatus } from './booths';
 import { palette } from './palette';
 import {
   archBounds,
@@ -44,8 +45,8 @@ import {
 } from './world';
 
 export interface MidwayOptions {
-  games: readonly { id: string; name: string }[];
-  /** Called when the player asks to play the booth they're standing at. */
+  games: readonly { id: string; name: string; status: BoothStatus }[];
+  /** Called when the player asks to play the open booth they're standing at. */
   onPlay(gameId: string): void;
   /** Called whenever the booth in reach changes. */
   onReach(booth: BoothSlot | undefined): void;
@@ -81,6 +82,9 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
 
   const map = layoutMidway(options.games.map((g) => g.id));
   const names = new Map(options.games.map((g) => [g.id, g.name]));
+  const statuses = new Map(options.games.map((g) => [g.id, g.status]));
+  const statusOf = (booth: BoothSlot): BoothStatus =>
+    (booth.gameId ? statuses.get(booth.gameId) : undefined) ?? 'empty';
   const player = createWalker(returnTo ?? map.spawn);
   // Booths and scenery never move, so work out where each one sits once.
   const scenery: { depth: number; box: Box; booth?: BoothSlot; prop?: Prop; name: string }[] = [
@@ -141,7 +145,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   resize();
 
   const play = (booth: BoothSlot | undefined) => {
-    if (!booth?.gameId) return;
+    if (!booth?.gameId || statusOf(booth) !== 'open') return;
     returnTo = { x: player.x, y: player.y };
     options.onPlay(booth.gameId);
   };
@@ -364,7 +368,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       if (!onScreen(item.box)) continue;
       const { depth, box, booth, prop, name } = item;
       const paint = booth
-        ? () => drawBooth(ctx, booth, name, t, booth === inReach)
+        ? () => drawBooth(ctx, booth, name, statusOf(booth), t, booth === inReach)
         : () => drawProp(ctx, prop!, t);
       drawables.push({ depth, box, draw: () => faded(box, depth, paint) });
     }
@@ -384,7 +388,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       const c = toScreen(inReach.x + 1, inReach.y + 1);
       label(
         ctx,
-        'Press E to play',
+        statusOf(inReach) === 'open' ? 'Press E to play' : 'Closed by flag',
         (c.x - cam.x) * zoom,
         (c.y - BOOTH_SIGN_HEIGHT - 46 - cam.y) * zoom,
       );

@@ -62,6 +62,8 @@ src/
   midway/                 the walkable midway map
     world.ts              layout, movement and pathfinding (plain functions)
     world.test.ts
+    booths.ts             what each booth shows: open, closed by its flag, or empty
+    booths.test.ts
     render.ts             drawing the scenery, booths and people
     palette.ts            the map's scenery colours, built on the theme
     midway.ts             input, camera and the animation loop

@@ -21,6 +21,7 @@ Add a whack-a-mole game to the carnival.
 
 ## Done when
 
-- The whack-a-mole booth shows on the midway and the game is playable at `#/play/whack-a-mole`.
-- Its best score shows on the midway after a round.
+- While the LaunchDarkly flag `release-whack-a-mole` is off, the whack-a-mole booth stays closed on the midway and `#/play/whack-a-mole` doesn't open the game.
+- When a person turns the flag on, the booth opens and the game is playable at `#/play/whack-a-mole`.
+- While the flag is on, its best score shows on the midway after a round.
 - `npm run check` passes.

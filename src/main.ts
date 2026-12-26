@@ -1,7 +1,8 @@
 import './style.css';
-import { applyTheme, bestScore, isOpen, openGames, type CarnivalGame } from './carnival';
+import { applyTheme, bestScore, openGames, type CarnivalGame } from './carnival';
 import { registry } from './games';
 import { connectFlags } from './launchdarkly';
+import { boothInfo, gameForLink } from './midway/booths';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
 import { carnivalLink, REPO_URL, shareLinks } from './share';
@@ -47,6 +48,7 @@ function renderMidway() {
       <div class="booth-card" aria-live="polite" hidden>
         <h2></h2>
         <p class="description"></p>
+        <p class="flag" hidden>Closed by flag <code></code></p>
         <p class="best"></p>
         <a class="play">Play</a>
       </div>
@@ -61,30 +63,46 @@ function renderMidway() {
   }
 
   const guide = app.querySelector('.midway-guide ul')!;
-  for (const game of openGames(registry.all(), flags)) {
+  for (const game of registry.all()) {
+    const { status } = boothInfo(game, flags);
     const item = document.createElement('li');
-    item.innerHTML = `<a href="#/play/${game.id}"><span class="name"></span> <span class="best"></span></a>`;
+    const text = '<span class="name"></span> <span class="best"></span>';
+    // A closed game is listed without a link, because there's nothing to open.
+    item.innerHTML =
+      status === 'open'
+        ? `<a href="#/play/${game.id}">${text}</a>`
+        : `<span class="closed">${text}</span>`;
     item.querySelector('.name')!.textContent = game.name;
-    item.querySelector('.best')!.textContent = bestText(game);
+    item.querySelector('.best')!.textContent =
+      status === 'open' ? bestText(game) : 'Closed by flag';
     guide.append(item);
   }
 
   const card = app.querySelector<HTMLElement>('.booth-card')!;
   const showBooth = (booth: BoothSlot | undefined) => {
     const game = booth?.gameId ? registry.get(booth.gameId) : undefined;
+    const info = boothInfo(game, flags);
+    const open = info.status === 'open';
     card.hidden = booth === undefined;
-    card.classList.toggle('closed', booth !== undefined && !game);
-    card.querySelector('h2')!.textContent = game?.name ?? 'Coming soon';
-    card.querySelector('.description')!.textContent =
-      game?.description ?? 'This booth is waiting for a game. Build one and it opens here.';
-    card.querySelector('.best')!.textContent = game ? bestText(game) : '';
+    card.classList.toggle('closed', info.status === 'empty');
+    card.classList.toggle('flagged', info.status === 'flagged');
+    card.querySelector('h2')!.textContent = info.title;
+    card.querySelector('.description')!.textContent = info.description;
+    card.querySelector<HTMLElement>('.flag')!.hidden = info.status !== 'flagged';
+    card.querySelector('.flag code')!.textContent = info.flag ?? '';
+    card.querySelector('.best')!.textContent = game && open ? bestText(game) : '';
     const link = card.querySelector<HTMLAnchorElement>('.play')!;
-    link.hidden = !game;
-    if (game) link.href = `#/play/${game.id}`;
+    link.hidden = !open;
+    if (game && open) link.href = `#/play/${game.id}`;
+    else link.removeAttribute('href');
   };
 
   const midway = startMidway(app.querySelector('canvas')!, {
-    games: openGames(registry.all(), flags),
+    games: registry.all().map((game) => ({
+      id: game.id,
+      name: game.name,
+      status: boothInfo(game, flags).status,
+    })),
     onPlay: (gameId) => (location.hash = `#/play/${gameId}`),
     onReach: showBooth,
   });
@@ -109,9 +127,8 @@ function route() {
   stop?.();
   stop = undefined;
 
-  const match = location.hash.match(/^#\/play\/([\w-]+)$/);
-  const game = match ? registry.get(match[1]) : undefined;
-  if (game && isOpen(game, flags)) renderGame(game);
+  const game = gameForLink(location.hash, registry.all(), flags);
+  if (game) renderGame(game);
   else renderMidway();
 }
 
