@@ -58,7 +58,8 @@ docs/jit-board-queue.md   the design for the workshop's advanced stretch
 tessl-factory/skills/     sample skills for maintenance loops
 src/
   main.ts                 the router (#/play/<game-id>) and the midway's overlay
-  launchdarkly.ts         connects the flags to LaunchDarkly
+  launchdarkly.ts         connects the flags to LaunchDarkly, and the beta tester switch
+  launchdarkly.test.ts
   midway/                 the walkable midway map
     world.ts              layout, movement and pathfinding (plain functions)
     world.test.ts
