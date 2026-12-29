@@ -1,5 +1,5 @@
 {
-  "name": "andrew-mackenzie/tessl-carnival",
+  "name": "andrew-mackenzie/tsl-ld-carnival",
   "schedules": {
     "weekly-flag-check": {
       "description": "Checks every LaunchDarkly flag the carnival uses and files an issue for any that is unsafe.",
