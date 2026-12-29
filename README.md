@@ -7,14 +7,14 @@
 A test ground for developers to set up and play with LaunchDarkly and Tessl together.
 The issue templates are practice exercises, so some are meant to be repeated.
 
-[![Play the carnival](https://img.shields.io/badge/Play-the%20carnival-ffcc33)](https://tesslio.github.io/tessl-carnival/)
+[![Play the carnival](https://img.shields.io/badge/Play-the%20carnival-ffcc33)](https://yolo252-glitch.github.io/tsl-ld-carnival/)
 [![Built with Tessl](https://img.shields.io/badge/Built%20with-Tessl-1b1035)](https://tessl.io/?utm_source=github&utm_medium=readme&utm_campaign=tessl-carnival)
 [![Join the Tessl Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white)](https://discord.com/invite/jbb2vHnHZQ?utm_source=github&utm_medium=readme&utm_campaign=tessl-carnival)
 [![MIT license](https://img.shields.io/badge/license-MIT-b9a9d9)](LICENSE)
 
 ![The Tessl Carnival midway: striped tents, a ferris wheel, a carousel and game booths along a path](docs/midway.jpg)
 
-**[Play the carnival](https://tesslio.github.io/tessl-carnival/)** in your browser, and see what other people's
+**[Play the carnival](https://yolo252-glitch.github.io/tsl-ld-carnival/)** in your browser, and see what other people's
 factories built in **[Show your carnival](https://github.com/tesslio/tessl-carnival/discussions/13)**.
 
 Your coding agent writes code fast. Turning issues into pull requests, reviewing
