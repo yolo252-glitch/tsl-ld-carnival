@@ -159,3 +159,8 @@ You often work on an issue with nobody around to answer questions.
 `WORKSHOP.md` starts the workshop this repo was built for, and sends people down
 one of two paths: `workshop/agent.md` or `workshop/browser.md`. Each has a core
 path everyone finishes, then optional tracks.
+
+## Purpose
+
+This repo is a practice ground for developers learning Tessl and LaunchDarkly.
+Do not remove or rewrite issue templates, even if a matching game already exists.
